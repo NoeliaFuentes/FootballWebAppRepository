@@ -7,8 +7,12 @@ Use cWebPanel.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
+Use cWebList.pkg
+Use cWebColumn.pkg
+Use SelectEquipo.wo
 
 Use cligaDataDictionary.dd
+Use cequipoDataDictionary.dd
 
 Object oZoomLiga is a cWebView
     Set piColumnCount to 12
@@ -21,6 +25,11 @@ Object oZoomLiga is a cWebView
 
     Object oliga_DD is a cligaDataDictionary
     End_Object 
+    
+    Object oequipo_DD is a cequipoDataDictionary
+        Set DDO_Server to oliga_DD
+        Set Constrain_File to liga.File_Number
+    End_Object
 
     Set Main_DD To oliga_DD
     Set Server  To oliga_DD
@@ -61,9 +70,39 @@ Object oZoomLiga is a cWebView
             Set peLabelPosition to lpTop
             Set psLabel to "EquiposMax liga"
         End_Object 
+        
+        
+          Object oListaEquipos is a cWebList
+        Set Server to oequipo_DD
+        Set piColumnSpan to 12
+        Set piHeight to 200
+        Set pbFillHeight to False
+        Set pbShowHeader to True
+
+        Object oNombreEquipo is a cWebColumn
+            Entry_Item equipo.Nombre
+            Set psCaption to "Equipos de esta liga"
+            Set piWidth to 300
+        End_Object
+
+         End_Object
     End_Object 
 
+  
+
     Object oActionGroup is a cWebMenuGroup
+
+    Object oVerEquipos is a cWebMenuItem
+        Set psCaption to "Ver equipos"
+
+        WebRegisterPath ntNavigateForward oSelectEquipo
+
+        Procedure OnClick
+            Send NavigatePath
+        End_Procedure
+
+    End_Object
+
 
         Object oSaveBtn is a cWebMenuItem
             Set psCSSClass to "WebSaveMenuItem"
@@ -165,3 +204,4 @@ Object oZoomLiga is a cWebView
     End_Procedure
 
 End_Object 
+

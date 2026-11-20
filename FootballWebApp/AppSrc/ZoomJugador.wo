@@ -8,6 +8,7 @@ Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
 Use SelectEquipo.wo
+Use SelectPosicion.wo
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
@@ -82,6 +83,17 @@ Object oZoomJugador is a cWebView
     End_Object 
 
     Object oActionGroup is a cWebMenuGroup
+
+    Object oVerPosiciones is a cWebMenuItem
+        Set psCaption to "Ver posiciones"
+
+        WebRegisterPath ntNavigateForwardCustom oSelectPosicion
+
+        Procedure OnClick
+            Send NavigatePath
+        End_Procedure
+
+    End_Object
 
         Object oSaveBtn is a cWebMenuItem
             Set psCSSClass to "WebSaveMenuItem"
