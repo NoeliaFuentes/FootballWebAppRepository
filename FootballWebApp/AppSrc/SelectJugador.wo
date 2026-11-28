@@ -49,24 +49,29 @@ Object oSelectJugador is a cWebView
             Entry_Item jugador.Nombre
             Set psCaption to "jugador.Nombre"
             Set piWidth to 600
+            Set psCSSClass to "RowCaption"
         End_Object 
 
         Object ojugadorApellido is a cWebColumn
             Entry_Item jugador.Apellido
             Set psCaption to "jugador.Apellido"
             Set piWidth to 600
+            Set psCSSClass to "RowCaption"
         End_Object 
 
         Object ojugadorNacionalidad is a cWebColumn
             Entry_Item jugador.Nacionalidad
             Set psCaption to "jugador.Nacionalidad"
             Set piWidth to 500
+            Set psCSSClass to "RowDetail"
+            Set peAlign to alignCenter
         End_Object 
 
         Object oequipoNombre is a cWebColumn
             Entry_Item equipo.Nombre
             Set psCaption to "equipo.Nombre"
             Set piWidth to 1201
+            Set psCSSClass to "RowDetail"
         End_Object 
 
         Object oDetailButton is a cWebColumnButton
