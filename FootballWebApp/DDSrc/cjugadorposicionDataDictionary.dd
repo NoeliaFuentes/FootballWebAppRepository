@@ -17,6 +17,12 @@ Class cjugadorposicionDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
+        
+        Set Key_Field_State Field jugadorposicion.ID to True
+        
+        Set ParentNullAllowed jugador.File_Number to False
+        Set ParentNullAllowed posicion.File_Number to False
+        
 
     End_Procedure
 

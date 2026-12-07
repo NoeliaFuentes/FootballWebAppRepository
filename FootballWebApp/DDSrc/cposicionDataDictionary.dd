@@ -19,6 +19,8 @@ Class cposicionDataDictionary is a DataDictionary
         Set Key_Field_State Field posicion.ID to True
 
         Set Field_Option Field posicion.Nombre DD_REQUIRED to True
+        
+        Set Field_Option Field posicion.Nombre DD_COMMIT to True
 
     End_Procedure
 

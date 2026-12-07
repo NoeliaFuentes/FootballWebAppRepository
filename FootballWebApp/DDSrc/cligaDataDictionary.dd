@@ -21,7 +21,22 @@ Class cligaDataDictionary is a DataDictionary
         Set Field_Option Field liga.Nombre DD_REQUIRED to True
 
         Set Field_Option Field liga.Pais DD_REQUIRED to True
+        
+        Set Field_Option Field liga.Nombre DD_COMMIT to True
 
     End_Procedure
 
+    // Validar el numero maximo de equipos
+    Function Validate_Save Returns Integer
+        Integer iError
+
+        If (liga.Equipos > liga.EquiposMax) Begin
+            Send UserError "La liga ha alcanzado su numero maximo de equipos."
+        End
+
+        Forward Get Validate_Save to iError
+        Function_Return iError
+    End_Function
+
 End_Class
+

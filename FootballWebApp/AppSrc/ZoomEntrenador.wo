@@ -1,12 +1,13 @@
 ﻿// C:\DataFlex Projects\FootballWebApp\AppSrc\ZoomEntrenador.wo
 // ZoomEntrenador
 //
-
+Use cWebCombo.pkg
 Use cWebView.pkg
 Use cWebPanel.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
+Use cWebButton.pkg
 Use SelectEquipo.wo
 
 Use cligaDataDictionary.dd
@@ -57,14 +58,17 @@ Object oZoomEntrenador is a cWebView
             Set psLabel to "Apellido entrenador"
         End_Object 
 
-        Object oentrenadorNacionalidad is a cWebForm
+    
+        Object oentrenadorNacionalidad is a cWebCombo
             Entry_Item entrenador.Nacionalidad
             Set piColumnSpan to 8
             Set piColumnIndex to 0
             Set peLabelPosition to lpTop
             Set psLabel to "Nacionalidad entrenador"
-        End_Object 
+            Set pbAddEmptyItem to True
+        End_Object
 
+    
         Object oequipoID is a cWebForm
             Entry_Item equipo.ID
             Set piColumnSpan to 3
@@ -75,11 +79,31 @@ Object oZoomEntrenador is a cWebView
 
             WebRegisterPath ntNavigateForward oSelectEquipo
 
+            
             Procedure OnPrompt
                 Send NavigatePath
             End_Procedure
-        End_Object 
-    End_Object 
+        End_Object
+
+        Object oDespedir is a cWebButton
+            Set psCaption to "Despedir"
+            Set piColumnSpan to 3
+            Set piColumnIndex to 0
+
+            Procedure OnClick
+                Boolean bHasRecord
+
+                Get HasRecord of oentrenador_DD to bHasRecord
+
+                If (bHasRecord) Begin
+                    Send Request_ClearBindingTable of oequipoID
+                    Send Request_Save
+                End
+            End_Procedure
+        End_Object
+
+    End_Object
+
 
     Object oActionGroup is a cWebMenuGroup
 

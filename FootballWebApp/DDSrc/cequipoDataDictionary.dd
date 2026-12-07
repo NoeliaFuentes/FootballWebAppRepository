@@ -15,6 +15,8 @@ Class cequipoDataDictionary is a DataDictionary
 
         Set Add_Client_File to entrenador.File_Number
         Set Add_Client_File to jugador.File_Number
+        
+        Set Cascade_Delete_State to False
 
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
@@ -26,7 +28,21 @@ Class cequipoDataDictionary is a DataDictionary
         Set Field_Option Field equipo.Nombre DD_REQUIRED to True
 
         Set Field_Option Field equipo.LigaID DD_REQUIRED to True
+        
+        Set Field_Option Field equipo.Nombre DD_COMMIT to True
 
+    End_Procedure
+
+    // Restar un equipo de la liga anterior
+    Procedure Backout
+        Forward Send Backout
+        Move (liga.Equipos - 1) to liga.Equipos
+    End_Procedure
+
+    // Sumar un equipo a la liga de destino
+    Procedure Update
+        Forward Send Update
+        Move (liga.Equipos + 1) to liga.Equipos
     End_Procedure
 
 End_Class
