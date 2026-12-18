@@ -2,6 +2,7 @@
 Use cConnection.pkg
 Use cWebMenuItem.pkg
 
+
 Object oApplication is a cApplication
     Object oConnection is a cConnection
         Use LoginEncryption.pkg
@@ -118,6 +119,17 @@ Object oWebApp is a cWebApp
                                 Send NavigatePath
                         End_Procedure
                     End_Object
+
+                    Object oSubirFilesItem1 is a cWebMenuItem
+                        Set psCaption to "SubirFiles"
+
+                        WebRegisterPath ntNavigateBegin oSubirFiles
+
+                        Procedure OnClick
+                            Forward Send OnClick
+                                Send NavigatePath
+                        End_Procedure
+                    End_Object
                 End_Object
 
                 Object oSignOut_itm is a cWebMenuItem
@@ -210,7 +222,9 @@ Object oWebApp is a cWebApp
     Use ZoomJugador.wo
     Use SelectJugador.wo
     Use SelectJugadorPosicion.wo
+    Use SubirFiles.wo
     Set phoDefaultView to oDashboard
+    Use SubirFiles.wo 
 
 End_Object
 

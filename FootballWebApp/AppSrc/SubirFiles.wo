@@ -1,0 +1,207 @@
+﻿// SubirFiles.wo
+// Subida de archivos
+
+Use cWebView.pkg
+Use cWebGroup.pkg
+Use cWebLabel.pkg
+Use cWebFileUploadButton.pkg
+Use cWebDragDropFileHelper.pkg
+Use cWebResourceManager.pkg
+Use cWebButton.pkg
+
+
+Object oSubirFiles is a cWebView
+    Set psCaption to "Subir archivos"
+    Set peWebViewStyle to wvsDrilldown
+    Set peViewType to vtUndefined
+    Set piColumnCount to 12
+    Set piMaxWidth to 1024
+    Set pbShowCaption to False
+    
+    Property String psRutaBlanco ""
+    Property String psRutaNegro ""
+
+    Procedure End_Construct_Object
+        Handle hoWebApp 
+        String sRutaBase sRutaBlanco sRutaNegro
+        Boolean bExiste
+
+        Forward Send End_Construct_Object
+
+        // Obtener la ruta de subida del proyecto
+        Get Host to hoWebApp
+        Get UploadFolder of hoWebApp True to sRutaBase
+
+        If (sRutaBase = "") Procedure_Return
+
+        // Preparar la ruta base
+        If (Right(sRutaBase, 1) <> "\") Begin
+            Move (sRutaBase + "\") to sRutaBase
+        End
+
+        // Rutas de las dos carpetas
+        Move (sRutaBase + "blanco") to sRutaBlanco
+        Move (sRutaBase + "negro") to sRutaNegro
+
+        // Crear carpeta blanco si no existe
+        File_Exist sRutaBlanco bExiste
+        If (not(bExiste)) Begin
+            Make_Directory sRutaBlanco
+        End
+
+        // Crear carpeta negro si no existe
+        File_Exist sRutaNegro bExiste
+        If (not(bExiste)) Begin
+            Make_Directory sRutaNegro
+        End
+
+        // Registrar las carpetas de subida
+        Send RegisterUploadFolder of ghoWebResourceManager sRutaBlanco
+        Send RegisterUploadFolder of ghoWebResourceManager sRutaNegro
+
+        // Guardar las rutas para utilizarlas posteriormente
+        Set psRutaBlanco to sRutaBlanco
+        Set psRutaNegro to sRutaNegro
+
+    End_Procedure
+
+
+    Function RutaArchivoPDF String sFileName BigInt iBytes String sMime String sCarpeta Returns String
+        String sRutaFinal sTipo
+
+        // Validar la extension del archivo
+        If (Lowercase(Right(sFileName, 4)) <> ".pdf") Begin
+            Send ShowInfoBox "Solo se permiten archivos PDF." "Archivo no valido"
+            Function_Return ""
+        End
+
+        // Validar el tipo MIME si esta disponible
+        Move (Lowercase(Trim(sMime))) to sTipo
+
+        If ((sTipo <> "") and (sTipo <> "application/pdf") and (sTipo <> "application/octet-stream")) Begin
+            Send ShowInfoBox "El tipo de archivo no corresponde a un PDF." "Archivo no valido"
+            Function_Return ""
+        End
+
+        // Validar el tamano maximo: 1 MB
+        If (iBytes > 1048576) Begin
+            Send ShowInfoBox "El archivo supera el tamano maximo de 1 MB." "Archivo demasiado grande"
+            Function_Return ""
+        End
+
+        // Evitar nombres que incluyan rutas
+        If ((Pos("\", sFileName) > 0) or (Pos("/", sFileName) > 0) or (Pos(":", sFileName) > 0)) Begin
+            Send ShowInfoBox "El nombre del archivo no es valido." "Error"
+            Function_Return ""
+        End
+
+        // Comprobar la carpeta de destino
+        If (sCarpeta = "") Begin
+            Send ShowInfoBox "No se encuentra la carpeta de destino." "Error"
+            Function_Return ""
+        End
+
+        // Construir la ruta completa
+        Move (sCarpeta + "\" + sFileName) to sRutaFinal
+
+        Function_Return sRutaFinal
+
+    End_Function
+
+    Object oTitulo is a cWebLabel
+        Set psCaption to "Subida de archivos PDF"
+        Set piColumnSpan to 12
+    End_Object
+
+    Object oInformacion is a cWebLabel
+        Set psCaption to "Tamano maximo: 1 MB"
+        Set piColumnSpan to 12
+    End_Object
+
+
+    Object oBtnSubirPDF is a cWebFileUploadButton
+        Set psCaption to "Seleccionar archivo PDF"
+        Set piColumnSpan to 12
+        Set pbMultiFile to False
+
+        Function OnFileUpload String sFileName BigInt iBytes String sMime Returns String
+            String sCarpeta sRutaFinal
+
+            Get psRutaBlanco of oSubirFiles to sCarpeta
+
+            Get RutaArchivoPDF of oSubirFiles sFileName iBytes sMime sCarpeta to sRutaFinal
+
+            Function_Return sRutaFinal
+
+        End_Function
+
+    End_Object
+
+    Object oGrupoBlanco is a cWebGroup
+        Set psCaption to "BLANCO"
+        Set piColumnSpan to 6
+        Set piColumnIndex to 0
+        Set piColumnCount to 12
+        Set piHeight to 180
+
+        Object oTextoBlanco is a cWebLabel
+            Set psCaption to "Arrastra aqui tu archivo PDF"
+            Set piColumnSpan to 12
+        End_Object
+
+    End_Object
+
+    Object oGrupoNegro is a cWebGroup
+        Set psCaption to "NEGRO"
+        Set piColumnSpan to 6
+        Set piColumnIndex to 6
+        Set piColumnCount to 12
+        Set piHeight to 180
+
+        Object oTextoNegro is a cWebLabel
+            Set psCaption to "Arrastra aqui tu archivo PDF"
+            Set piColumnSpan to 12
+        End_Object
+
+    End_Object
+
+
+    Object oDragDropArchivos is a cWebDragDropFileHelper
+
+        // Registrar las dos zonas de arrastre
+        Send RegisterDropTarget oGrupoBlanco C_WebDropOnControl
+        Send RegisterDropTarget oGrupoNegro C_WebDropOnControl
+
+        Function OnFileDrop String sFileName BigInt iBytes String sMime Handle hoDropTarget WebDropPosition eDropPosition Returns String
+
+            String sCarpeta sRutaFinal
+            Handle hoBlanco hoNegro
+
+            Move oGrupoBlanco to hoBlanco
+            Move oGrupoNegro to hoNegro
+
+            // Archivo arrastrado al grupo blanco
+            If (hoDropTarget = hoBlanco) Begin
+                Get psRutaBlanco of oSubirFiles to sCarpeta
+            End
+
+            // Archivo arrastrado al grupo negro
+            If (hoDropTarget = hoNegro) Begin
+               Get psRutaNegro of oSubirFiles to sCarpeta
+            End
+
+            // Comprobar que el destino sea valido
+            If (sCarpeta = "") Begin
+                Function_Return ""
+            End
+
+            // Validar el archivo y obtener la ruta final
+            Get RutaArchivoPDF of oSubirFiles sFileName iBytes sMime sCarpeta to sRutaFinal
+
+            Function_Return sRutaFinal
+
+        End_Function
+
+    End_Object
+
+End_Object

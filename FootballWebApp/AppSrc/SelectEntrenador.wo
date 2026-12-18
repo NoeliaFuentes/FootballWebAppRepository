@@ -9,10 +9,13 @@ Use cWebMenuItem.pkg
 Use cWebColumnButton.pkg
 Use cWebColumn.pkg
 Use ZoomEntrenador.wo
+Use cWebCombo.pkg
+Use cWebButton.pkg
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
 Use centrenadorDataDictionary.dd
+Open CodeMast
 
 Object oSelectEntrenador is a cWebView
     Set psCaption to "SelectEntrenador"
@@ -22,19 +25,210 @@ Object oSelectEntrenador is a cWebView
     Set pbShowCaption to False
     Set piMaxWidth to 1024
 
+   
     Object oliga_DD is a cligaDataDictionary
-    End_Object 
+
+        Procedure OnConstrain
+            String sLiga
+            Integer iLigaID
+
+            Forward Send OnConstrain
+
+            WebGet psValue of oComboLiga to sLiga
+
+            If (sLiga <> "") Begin
+                Move sLiga to iLigaID
+                If (iLigaID > 0) Begin
+                    Constrain liga.ID EQ iLigaID
+                End
+            End
+        End_Procedure
+
+    End_Object
+
 
     Object oequipo_DD is a cequipoDataDictionary
-        Set DDO_Server To oliga_DD
-    End_Object 
+        Set DDO_Server to oliga_DD
+        Set pbInheritConstraints to True
+
+        Procedure OnConstrain
+            String sEquipo
+            Integer iEquipoID
+
+            Forward Send OnConstrain
+
+            WebGet psValue of oComboEquipo to sEquipo
+
+            If (sEquipo <> "") Begin
+                Move sEquipo to iEquipoID
+                If (iEquipoID > 0) Begin
+                    Constrain equipo.ID EQ iEquipoID
+                End
+            End
+        End_Procedure
+
+    End_Object
+
 
     Object oentrenador_DD is a centrenadorDataDictionary
-        Set DDO_Server To oequipo_DD
-    End_Object 
+        Set DDO_Server to oequipo_DD
+        Set pbInheritConstraints to True
+
+        Procedure OnConstrain
+            String sNacionalidad
+
+            Forward Send OnConstrain
+
+            WebGet psValue of oComboNacionalidad to sNacionalidad
+
+            If (sNacionalidad <> "") Begin
+                Constrain entrenador.Nacionalidad EQ sNacionalidad
+            End
+        End_Procedure
+
+    End_Object
+
+
+    // DDO auxiliares para rellenar los desplegables
+
+    Object oLigaFiltro_DD is a cligaDataDictionary
+    End_Object
+
+    Object oEquipoFiltro_DD is a cequipoDataDictionary
+        Set DDO_Server to oLigaFiltro_DD
+    End_Object
+
+
 
     Set Main_DD To oentrenador_DD
     Set Server  To oentrenador_DD
+
+
+
+    // Filtros de entrenadores
+
+    Object oComboNacionalidad is a cWebCombo
+        Set psLabel to "Nacionalidad"
+        Set piColumnSpan to 4
+        Set piColumnIndex to 0
+        Set psValue to ""
+
+        Procedure OnFill
+            Forward Send OnFill
+
+            Send AddComboItem "" "Todas"
+
+            Clear CodeMast
+            Move "NACION" to CodeMast.Type
+            Find GE CodeMast by Index.1
+
+            While (Found)
+                If (Trim(CodeMast.Type) <> "NACION") Break
+
+                Send AddComboItem CodeMast.Code CodeMast.Description
+
+                Find GT CodeMast by Index.1
+            Loop
+        End_Procedure
+
+    End_Object
+
+
+    Object oComboEquipo is a cWebCombo
+        Set psLabel to "Equipo"
+        Set piColumnSpan to 4
+        Set piColumnIndex to 4
+        Set psValue to ""
+
+        Procedure OnFill
+            String sClave sValor
+
+            Forward Send OnFill
+
+            Send AddComboItem "" "Todos"
+
+            Send Clear of oEquipoFiltro_DD
+            Send Request_Find of oEquipoFiltro_DD FIRST_RECORD equipo.File_Number 1
+
+            While (Found)
+                Move (String(equipo.ID)) to sClave
+                Move equipo.Nombre to sValor
+
+                Send AddComboItem sClave sValor
+
+                Send Request_Find of oEquipoFiltro_DD NEXT_RECORD equipo.File_Number 1
+            Loop
+        End_Procedure
+
+    End_Object
+
+
+    Object oComboLiga is a cWebCombo
+        Set psLabel to "Liga"
+        Set piColumnSpan to 4
+        Set piColumnIndex to 8
+        Set psValue to ""
+
+        Procedure OnFill
+            String sClave sValor
+
+            Forward Send OnFill
+
+            Send AddComboItem "" "Todas"
+
+            Send Clear of oLigaFiltro_DD
+            Send Request_Find of oLigaFiltro_DD FIRST_RECORD liga.File_Number 1
+
+            While (Found)
+                Move (String(liga.ID)) to sClave
+                Move liga.Nombre to sValor
+
+                Send AddComboItem sClave sValor
+
+                Send Request_Find of oLigaFiltro_DD NEXT_RECORD liga.File_Number 1
+            Loop
+        End_Procedure
+
+    End_Object
+
+
+    // Boton Filtrar
+
+    Object oBtnFiltrar is a cWebButton
+        Set psCaption to "Filtrar"
+        Set piColumnSpan to 6
+        Set piColumnIndex to 0
+
+        Procedure OnClick
+            Forward Send OnClick
+
+            Send RebuildAllConstraints of oliga_DD
+            Send RefreshListFromDD of oList
+        End_Procedure
+
+    End_Object
+
+
+    // Boton Quitar filtros
+
+    Object oBtnQuitarFiltros is a cWebButton
+        Set psCaption to "Quitar filtros"
+        Set piColumnSpan to 6
+        Set piColumnIndex to 6
+
+        Procedure OnClick
+            Forward Send OnClick
+
+            WebSet psValue of oComboNacionalidad to ""
+            WebSet psValue of oComboEquipo to ""
+            WebSet psValue of oComboLiga to ""
+
+            Send RebuildAllConstraints of oliga_DD
+            Send RefreshListFromDD of oList
+        End_Procedure
+
+    End_Object
+
 
 
     Object oList is a cWebList
